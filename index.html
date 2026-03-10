@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐠 TIC DEEP TIDE · starfish & shell</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #043c5a, #021f2f 70%, #010a14);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(190, 230, 255, 0.2);
+            border-radius: 50%;
+            box-shadow: inset -3px -3px 8px rgba(0,20,40,0.6), inset 2px 2px 8px rgba(255,255,255,0.3);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp 12s infinite ease-in-out;
+        }
+
+        .b1 { width: 70px; height: 70px; bottom: 5%; left: 8%; animation-duration: 16s; }
+        .b2 { width: 110px; height: 110px; bottom: -30px; right: 12%; animation-duration: 22s; animation-delay: 1s; }
+        .b3 { width: 45px; height: 45px; top: 15%; left: 20%; animation-duration: 10s; animation-delay: 3s; }
+        .b4 { width: 90px; height: 90px; top: 60%; right: 25%; animation-duration: 19s; animation-delay: 0.5s; }
+        .b5 { width: 140px; height: 140px; bottom: -20px; left: 40%; animation-duration: 25s; animation-delay: 2s; }
+        .b6 { width: 60px; height: 60px; top: 70%; left: 5%; animation-duration: 14s; animation-delay: 0.2s; }
+        .b7 { width: 30px; height: 30px; top: 25%; right: 10%; animation-duration: 7s; animation-delay: 4s; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.25; }
+            50% { transform: translateY(-25vh) scale(1.05); opacity: 0.45; }
+            100% { transform: translateY(-50vh) scale(1.1); opacity: 0; }
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(8, 28, 46, 0.7);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-radius: 60px 60px 40px 40px;
+            padding: 30px 25px 35px 25px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.7), inset 0 0 30px rgba(90, 180, 240, 0.3);
+            border: 2px solid rgba(210, 235, 255, 0.25);
+            width: min(460px, 90vw);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.3rem;
+            font-weight: 400;
+            letter-spacing: 5px;
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #d4f2ff;
+            text-shadow: 0 4px 8px #02131e, 0 0 10px #36a0dc, 0 0 20px #0d6b9e;
+            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+            word-break: keep-all;
+        }
+        h1 span {
+            font-size: 1.9rem;
+            display: inline-block;
+            transform: rotate(3deg);
+            filter: drop-shadow(0 4px 2px #022a3a);
+        }
+
+        .status-panel {
+            background: #0e3347c9;
+            border-radius: 60px;
+            padding: 14px 20px;
+            margin: 10px 0 28px 0;
+            text-align: center;
+            font-size: 1.7rem;
+            font-weight: 500;
+            color: #b3e6ff;
+            box-shadow: inset 0 2px 8px #3c8db0, 0 8px 12px #02121d;
+            border: 1px solid #50b0e0;
+            backdrop-filter: blur(2px);
+            letter-spacing: 0.5px;
+        }
+        .status-panel span {
+            display: inline-block;
+            margin: 0 6px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            margin-bottom: 30px;
+            background: transparent;
+        }
+
+        .cell {
+            background: #123c50dd;
+            background-image: radial-gradient(circle at 35% 35%, #1b6685, #0a3143 90%);
+            border-radius: 30% 10% 30% 10%;
+            border: 3px solid #6ab6d4;
+            box-shadow: 0 10px 0 #03212b, 0 8px 12px black, inset 0 -4px 8px #7fc9fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5.5rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 4px 3px #02161f, 0 0 14px #b1e2ff;
+            transition: all 0.07s ease;
+            cursor: pointer;
+            aspect-ratio: 1 / 1;
+            padding-bottom: 10px;
+            font-family: 'Fredoka', 'Segoe UI', Arial, sans-serif;
+        }
+
+        .cell:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 0 #03212b, 0 5px 10px black;
+        }
+
+        .cell.win-highlight {
+            background: #1f7a5cbb;
+            background-image: radial-gradient(circle at 30% 30%, #53dbb0, #0b6b57);
+            border-color: #c5ffd7;
+            box-shadow: 0 0 20px #9efff0;
+            text-shadow: 0 0 20px white;
+        }
+
+        .button-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .deep-btn {
+            background: #1d4c66;
+            border: none;
+            border-bottom: 6px solid #03212b;
+            color: #e5f6ff;
+            font-size: 1.6rem;
+            font-weight: 600;
+            padding: 12px 32px;
+            min-width: 160px;
+            border-radius: 60px;
+            letter-spacing: 1.5px;
+            box-shadow: 0 10px 14px #0000005e, inset 0 2px 6px #bee2ff;
+            backdrop-filter: blur(4px);
+            transition: 0.08s linear;
+            cursor: pointer;
+            font-family: 'Trebuchet MS', sans-serif;
+        }
+
+        .deep-btn:hover {
+            background: #226f91;
+            border-bottom-width: 4px;
+            transform: translateY(2px);
+            box-shadow: 0 8px 12px #0000007a;
+        }
+
+        .deep-btn:active {
+            transform: translateY(6px);
+            border-bottom-width: 2px;
+            box-shadow: 0 4px 8px black;
+        }
+
+        .deep-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(0.4);
+        }
+
+        .school-note {
+            text-align: center;
+            color: #9fcce4;
+            margin-top: 20px;
+            font-size: 1rem;
+            text-shadow: 0 2px 4px #010f16;
+            background: #02161f75;
+            padding: 5px 15px;
+            border-radius: 100px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            backdrop-filter: blur(2px);
+            border: 1px solid #2882a5;
+        }
+
+        @media (max-width: 450px) {
+            .game-container { padding: 20px 15px; }
+            h1 { font-size: 1.9rem; }
+            .status-panel { font-size: 1.4rem; }
+            .cell { font-size: 4rem; }
+            .deep-btn { font-size: 1.3rem; padding: 8px 16px; min-width: 130px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+    <div class="bubble b4"></div>
+    <div class="bubble b5"></div>
+    <div class="bubble b6"></div>
+    <div class="bubble b7"></div>
+
+    <div class="game-container">
+        <h1>
+            <span>⭐</span> TIC · DEEP · TIDE <span>🐚</span>
+        </h1>
+
+        <div class="status-panel" id="statusMessage">
+            <span>🌊</span> starfish <span>⭐</span>
+        </div>
+
+        <div class="board" id="board">
+        </div>
+
+        <div class="button-panel">
+            <button class="deep-btn" id="resetBtn">↻ NEW DIVE</button>
+            <button class="deep-btn" id="rematchBtn">🐟 REMATCH</button>
+        </div>
+
+        <div class="school-note">
+            ⚡ starfish ⭐ vs shell 🐚 · deep sea edition ⚡
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const boardEl = document.getElementById('board');
+            const statusEl = document.getElementById('statusMessage');
+
+            let board = Array(9).fill(null);
+            let currentPlayer = 'X'; // X = starfish, O = shell
+            let gameActive = true;
+            let winnerCombo = null;
+
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            function createBoardCells() {
+                boardEl.innerHTML = '';
+                for (let i = 0; i < 9; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.index = i;
+                    cell.textContent = '';
+                    boardEl.appendChild(cell);
+                }
+            }
+            createBoardCells();
+
+            const cells = Array.from(document.querySelectorAll('.cell'));
+
+            function renderBoard() {
+                for (let i = 0; i < 9; i++) {
+                    // Convert X to starfish (⭐), O to shell (🐚)
+                    if (board[i] === 'X') {
+                        cells[i].textContent = '⭐';
+                    } else if (board[i] === 'O') {
+                        cells[i].textContent = '🐚';
+                    } else {
+                        cells[i].textContent = '';
+                    }
+                }
+                cells.forEach(cell => cell.classList.remove('win-highlight'));
+                if (winnerCombo) {
+                    winnerCombo.forEach(idx => {
+                        cells[idx].classList.add('win-highlight');
+                    });
+                }
+            }
+
+            function updateStatus() {
+                if (!gameActive) {
+                    if (winnerCombo) {
+                        // Show winner as starfish or shell
+                        const winner = currentPlayer === 'X' ? 'starfish ⭐' : 'shell 🐚';
+                        statusEl.innerHTML = `<span>🏆</span> ${winner} wins! <span>🌟</span>`;
+                    } else {
+                        statusEl.innerHTML = `<span>🌀</span> DEEP DRAW · REMATCH? <span>🐠</span>`;
+                    }
+                } else {
+                    // Show current player
+                    const player = currentPlayer === 'X' ? 'starfish ⭐' : 'shell 🐚';
+                    statusEl.innerHTML = `<span>🌊</span> ${player} <span>⚓</span>`;
+                }
+            }
+
+            function checkGameState() {
+                for (let pattern of winPatterns) {
+                    const [a, b, c] = pattern;
+                    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                        winnerCombo = pattern;
+                        gameActive = false;
+                        return;
+                    }
+                }
+                if (board.every(cell => cell !== null)) {
+                    winnerCombo = null;
+                    gameActive = false;
+                    return;
+                }
+                winnerCombo = null;
+                gameActive = true;
+            }
+
+            function handleCellClick(e) {
+                const index = e.currentTarget.dataset.index;
+                if (!gameActive || board[index] !== null) return;
+
+                board[index] = currentPlayer;
+                checkGameState();
+                renderBoard();
+
+                if (gameActive) {
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                }
+                updateStatus();
+            }
+
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+            function resetGame() {
+                board = Array(9).fill(null);
+                currentPlayer = 'X';
+                gameActive = true;
+                winnerCombo = null;
+                renderBoard();
+                updateStatus();
+            }
+
+            function rematchGame() {
+                resetGame();
+            }
+
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            document.getElementById('rematchBtn').addEventListener('click', rematchGame);
+
+            renderBoard();
+            updateStatus();
+        })();
+    </script>
+</body>
+</html>
